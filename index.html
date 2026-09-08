@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>ThinkPrior: Zero-Rollout Difficulty Priors for Cold-Start Prompt Selection in RLVR</title>
+    <meta
+      name="description"
+      content="ThinkPrior uses an external-anchor zero-rollout difficulty prior for cold-start prompt selection, reducing silent groups before RLVR history is available."
+    >
+    <meta name="theme-color" content="#f2eee5">
+    <link rel="canonical" href="https://shatianming5.github.io/thinkprior/">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="ThinkPrior">
+    <meta
+      property="og:title"
+      content="ThinkPrior: Zero-Rollout Difficulty Priors for Cold-Start Prompt Selection in RLVR"
+    >
+    <meta
+      property="og:description"
+      content="An external-anchor prior for selecting useful prompts before the first target-policy rollout."
+    >
+    <meta property="og:url" content="https://shatianming5.github.io/thinkprior/">
+    <meta property="og:image" content="https://shatianming5.github.io/thinkprior/assets/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta
+      property="og:image:alt"
+      content="ThinkPrior project card showing a zero-rollout prior, a 55 percent reduction in early silent groups, and a 19 percent reduction in wasted rollouts through step 30."
+    >
+    <meta name="twitter:card" content="summary_large_image">
+    <meta
+      name="twitter:title"
+      content="ThinkPrior: Zero-Rollout Difficulty Priors for Cold-Start Prompt Selection in RLVR"
+    >
+    <meta
+      name="twitter:description"
+      content="Cold-start prompt selection for RLVR before target-policy history exists."
+    >
+    <meta name="twitter:image" content="https://shatianming5.github.io/thinkprior/assets/og-image.png">
+
+    <meta
+      name="citation_title"
+      content="ThinkPrior: Zero-Rollout Difficulty Priors for Cold-Start Prompt Selection in RLVR"
+    >
+    <meta name="citation_author" content="Tommy Sha">
+    <meta name="citation_author" content="Skylar Zhai">
+    <meta name="citation_author" content="Siqi Zhao">
+    <meta
+      name="citation_pdf_url"
+      content="https://shatianming5.github.io/thinkprior/assets/thinkprior.pdf"
+    >
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ScholarlyArticle",
+        "name": "ThinkPrior: Zero-Rollout Difficulty Priors for Cold-Start Prompt Selection in RLVR",
+        "headline": "ThinkPrior: Zero-Rollout Difficulty Priors for Cold-Start Prompt Selection in RLVR",
+        "description": "ThinkPrior uses an external-anchor zero-rollout difficulty prior for cold-start prompt selection, reducing silent groups before RLVR history is available.",
+        "url": "https://shatianming5.github.io/thinkprior/",
+        "mainEntityOfPage": "https://shatianming5.github.io/thinkprior/",
+        "isAccessibleForFree": true,
+        "author": [
+          {
+            "@type": "Person",
+            "name": "Tommy Sha",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "Stony Brook University"
+            }
+          },
+          {
+            "@type": "Person",
+            "name": "Skylar Zhai",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "University of Minnesota Twin Cities"
+            }
+          },
+          {
+            "@type": "Person",
+            "name": "Siqi Zhao",
+            "affiliation": {
+              "@type": "CollegeOrUniversity",
+              "name": "University of Minnesota Twin Cities"
+            }
+          }
+        ],
+        "keywords": [
+          "reinforcement learning with verifiable rewards",
+          "RLVR",
+          "group relative policy optimization",
+          "GRPO",
+          "prompt selection",
+          "cold-start selection",
+          "difficulty estimation",
+          "zero-rollout difficulty prior",
+          "silent groups"
+        ],
+        "about": [
+          "Reinforcement learning with verifiable rewards",
+          "Cold-start prompt selection",
+          "Difficulty estimation"
+        ],
+        "encoding": {
+          "@type": "MediaObject",
+          "contentUrl": "https://shatianming5.github.io/thinkprior/assets/thinkprior.pdf",
+          "encodingFormat": "application/pdf",
+          "name": "ThinkPrior public preprint"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <a class="wordmark" href="#top" aria-label="ThinkPrior home">
+        <span class="wordmark-mark" aria-hidden="true">TP</span>
+        <span>ThinkPrior</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#method">Method</a>
+        <a href="#evidence">Evidence</a>
+        <a href="#limits">Limits</a>
+        <a href="#citation">Citation</a>
+      </nav>
+      <a class="header-paper" href="assets/thinkprior.pdf">Read paper <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top" aria-labelledby="paper-title">
+        <div class="hero-kicker">
+          <span>Public preprint</span>
+          <span>RLVR · Prompt selection · 2026</span>
+        </div>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Before rollout history exists</p>
+            <h1 id="paper-title">
+              ThinkPrior:
+              <span>Zero-Rollout Difficulty Priors for Cold-Start Prompt Selection in RLVR</span>
+            </h1>
+            <p class="deck">
+              ThinkPrior uses an external-anchor zero-rollout difficulty prior for cold-start
+              prompt selection, reducing silent groups before RLVR history is available.
+            </p>
+            <div class="hero-actions">
+              <a class="button button-primary" href="assets/thinkprior.pdf">Download preprint</a>
+              <a class="button button-secondary" href="#evidence">Inspect the evidence</a>
+            </div>
+            <p class="authors">
+              <a href="mailto:tianming.sha@stonybrook.edu">Tommy Sha</a>
+              <span aria-hidden="true">·</span>
+              <a href="mailto:haoti002@umn.edu">Skylar Zhai</a>
+              <span aria-hidden="true">·</span>
+              <a href="mailto:zhao2052@umn.edu">Siqi Zhao</a>
+            </p>
+          </div>
+
+          <aside class="hero-ledger" aria-label="Study at a glance">
+            <p class="ledger-label">Study ledger</p>
+            <dl>
+              <div>
+                <dt>0</dt>
+                <dd>target-policy rollouts needed before the first selection</dd>
+              </div>
+              <div>
+                <dt>16</dt>
+                <dd>seeds per arm in the prior-isolating comparison</dd>
+              </div>
+              <div>
+                <dt>−55%</dt>
+                <dd>relative reduction in silent@10 versus online-NP</dd>
+              </div>
+              <div>
+                <dt>−19%</dt>
+                <dd>wasted rollouts through step 30 versus online-NP</dd>
+              </div>
+            </dl>
+            <p class="ledger-note">
+              Fixed-budget results are a reallocation, not a net generation saving.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="question section-grid" aria-labelledby="question-title">
+        <div class="section-index" aria-hidden="true">01</div>
+        <div>
+          <p class="eyebrow">Research question</p>
+          <h2 id="question-title">
+            How do you select useful prompts before the policy has generated the history that
+            existing selectors need?
+          </h2>
+        </div>
+        <p class="question-answer">
+          Use a small external anchor to estimate pool difficulty once, before training. Convert
+          its verifier-scored pass rate into a finite Beta initialization, rank prompts by
+          expected learnability, then let target-policy outcomes update the posterior online.
+        </p>
+      </section>
+
+      <section class="definition" aria-labelledby="silent-title">
+        <div class="definition-label">A named bottleneck</div>
+        <div class="definition-copy">
+          <h2 id="silent-title">Silent group <span>/ˈsaɪ.lənt ɡruːp/</span></h2>
+          <p>
+            An all-correct or all-wrong rollout group whose group-relative advantages are
+            identically zero. Under the studied KL-free objective, it contributes no
+            reward-advantage gradient.
+          </p>
+        </div>
+        <div class="definition-stat">
+          <strong>39%</strong>
+          <span>
+            of rollouts under uniform sampling were spent on silent groups across the studied
+            run. This is a measurement on the reported pool, not a universal RLVR constant.
+          </span>
+        </div>
+      </section>
+
+      <section class="method" id="method" aria-labelledby="method-title">
+        <header class="section-heading">
+          <div>
+            <p class="eyebrow">The method</p>
+            <h2 id="method-title">A prior that arrives before policy history.</h2>
+          </div>
+          <p>
+            ThinkPrior changes prompt selection and posterior updates. It does not change the
+            training loss or optimizer.
+          </p>
+        </header>
+
+        <figure class="paper-figure wide-figure">
+          <img
+            src="assets/framework.png"
+            width="2254"
+            height="563"
+            loading="lazy"
+            alt="ThinkPrior framework: a pool of 250 prompts is scored once by a 3-billion-parameter external anchor with 16 samples per prompt. The verifier-scored pass rate initializes expected learnability before training. Unlike an uninformative online posterior at step zero, ThinkPrior can rank prompts before any target-policy rollout."
+          >
+          <figcaption>
+            <span>Figure 1</span>
+            An offline anchor pass supplies a zero-rollout difficulty prior. The training policy
+            is not queried to build this initialization.
+          </figcaption>
+        </figure>
+
+        <ol class="method-steps">
+          <li>
+            <span class="step-number">1</span>
+            <h3>Probe once</h3>
+            <p>
+              For every prompt <i>x</i>, sample the external anchor <i>k</i> = 16 times and use
+              the verifier-scored pass rate φ̂(<i>x</i>) as a step-zero difficulty estimate.
+            </p>
+          </li>
+          <li>
+            <span class="step-number">2</span>
+            <h3>Initialize softly</h3>
+            <p>
+              Encode φ̂(<i>x</i>) as finite Beta pseudo-counts with κ = 4. The prior biases the
+              cold start without pinning the later trajectory.
+            </p>
+          </li>
+          <li>
+            <span class="step-number">3</span>
+            <h3>Select, then adapt</h3>
+            <p>
+              Rank candidates by posterior expected learnability. After selection, target-policy
+              outcomes update the same posterior online.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="evidence" id="evidence" aria-labelledby="evidence-title">
+        <header class="section-heading">
+          <div>
+            <p class="eyebrow">Supported findings</p>
+            <h2 id="evidence-title">Waste separates. Final accuracy does not.</h2>
+          </div>
+          <p>
+            Qwen2.5-Math-7B, GRPO with LoRA, a 250-prompt MATH pool, and 16 seeds per arm for
+            the prior-isolating ThinkPrior versus online-NP comparison.
+          </p>
+        </header>
+
+        <div class="evidence-layout">
+          <figure class="paper-figure">
+            <img
+              src="assets/headline.png"
+              width="1188"
+              height="461"
+              loading="lazy"
+              alt="Two-panel result figure. ThinkPrior lowers silent@10 from 23.8 percent without the prior to 10.6 percent, a 13.1-point reduction. Final MATH500 accuracy trajectories overlap across training."
+            >
+            <figcaption>
+              <span>Figure 2</span>
+              Across 16 seeds per arm, early silent groups fall sharply while the final
+              MATH500 accuracy interval crosses zero.
+            </figcaption>
+          </figure>
+
+          <div class="evidence-callout">
+            <span class="callout-mark" aria-hidden="true">“</span>
+            <p>
+              The evidence supports a cold-start benefit from the prior. It does not establish
+              a final-accuracy advantage.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrap" tabindex="0" aria-label="Scrollable headline results table">
+          <table>
+            <caption>
+              Headline comparison: ThinkPrior versus the same posterior and selection rule
+              initialized without a prior.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Measure</th>
+                <th scope="col">ThinkPrior</th>
+                <th scope="col">Online-NP</th>
+                <th scope="col">Observed difference</th>
+                <th scope="col">Interpretation boundary</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">silent@10</th>
+                <td><strong>10.6% ± 3.6</strong></td>
+                <td>23.8% ± 5.1</td>
+                <td>−13.1 points; −55% relative</td>
+                <td>80 candidate groups per seed in steps 1–10; 95% CI [−16.4, −9.9] points.</td>
+              </tr>
+              <tr>
+                <th scope="row">waste@30</th>
+                <td><strong>266 ± 30</strong></td>
+                <td>329 ± 77</td>
+                <td>−63 rollouts; −19%</td>
+                <td>Rollouts in silent candidate groups through step 30; 95% CI [−106, −20].</td>
+              </tr>
+              <tr>
+                <th scope="row">Final MATH500</th>
+                <td>56.9% ± 3.7</td>
+                <td>56.2% ± 4.2</td>
+                <td>+0.68 points</td>
+                <td>95% CI [−2.2, 3.5] points; we detect no difference in final accuracy.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="composition">
+          <div class="composition-copy">
+            <p class="eyebrow">Measured composition</p>
+            <h3>ThinkPrior + DAPO uses less generation in the reported comparison.</h3>
+            <p>
+              Over 60 steps and three seeds per arm, ranking DAPO candidates with ThinkPrior
+              reduces generated rollouts from 8,256 to 7,381 (−10.6%). Both arms retain the same
+              3,840-rollout update budget and the same observed mean MATH500 accuracy of 60.5%.
+            </p>
+            <p class="boundary">
+              The composition changes the candidate pool. This supports compatibility, not
+              isolation of the initialization as the sole cause.
+            </p>
+          </div>
+          <dl class="composition-ledger">
+            <div>
+              <dt>Generated rollouts</dt>
+              <dd><strong>7,381</strong> vs. 8,256</dd>
+            </div>
+            <div>
+              <dt>Silent generated rollouts</dt>
+              <dd><strong>2,131</strong> vs. 3,325</dd>
+            </div>
+            <div>
+              <dt>Update rollouts</dt>
+              <dd>3,840 vs. 3,840</dd>
+            </div>
+            <div>
+              <dt>Seeds</dt>
+              <dd>3 per arm</dd>
+            </div>
+          </dl>
+        </div>
+
+        <figure class="paper-figure wide-figure secondary-figure">
+          <img
+            src="assets/efficiency.png"
+            width="1188"
+            height="569"
+            loading="lazy"
+            alt="Training curves for silent-group fraction and cumulative wasted rollouts. ThinkPrior starts below the no-prior baseline, while the margin narrows by step 40 on the finite 250-prompt pool."
+          >
+          <figcaption>
+            <span>Figure 3</span>
+            The cold-start margin is front-loaded and closes by step 40 on the finite
+            250-prompt pool; the figure does not identify why it closes.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="limits" id="limits" aria-labelledby="limits-title">
+        <div class="limits-intro">
+          <p class="eyebrow">Limits &amp; availability</p>
+          <h2 id="limits-title">A narrow claim, stated plainly.</h2>
+          <p>
+            ThinkPrior is presented as a cold-start selection prior—not a universal RLVR
+            solution, a guaranteed accuracy improvement, or a fully off-policy selector.
+          </p>
+        </div>
+        <div class="limits-list">
+          <article>
+            <span>01</span>
+            <h3>Fixed-budget accounting</h3>
+            <p>
+              On the reported 250-prompt pool, the ThinkPrior versus online-NP result reallocates
+              a fixed 3,840-rollout budget; it is not a net generation saving.
+            </p>
+          </article>
+          <article>
+            <span>02</span>
+            <h3>The anchor is not free</h3>
+            <p>
+              The one-time probe uses 4,000 small-model generations. The paper does not claim a
+              measured full-cost break-even point.
+            </p>
+          </article>
+          <article>
+            <span>03</span>
+            <h3>Online after initialization</h3>
+            <p>
+              No target-policy rollout is needed before the first selection. Thereafter, the
+              posterior uses target-policy outcomes.
+            </p>
+          </article>
+          <article class="availability-card">
+            <span>04</span>
+            <h3>Artifact status</h3>
+            <p>
+              Code, complete data, and training trajectories are not currently public. This
+              repository publishes the preprint, selected explanatory figures, and citation
+              surfaces only.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="people" aria-labelledby="people-title">
+        <header class="section-heading compact-heading">
+          <div>
+            <p class="eyebrow">Authors</p>
+            <h2 id="people-title">The team behind ThinkPrior.</h2>
+          </div>
+        </header>
+        <div class="people-grid">
+          <article>
+            <span class="initials" aria-hidden="true">TS</span>
+            <h3>Tommy Sha</h3>
+            <p>Stony Brook University</p>
+            <a href="mailto:tianming.sha@stonybrook.edu">tianming.sha@stonybrook.edu</a>
+          </article>
+          <article>
+            <span class="initials" aria-hidden="true">SZ</span>
+            <h3>Skylar Zhai</h3>
+            <p>University of Minnesota Twin Cities</p>
+            <a href="mailto:haoti002@umn.edu">haoti002@umn.edu</a>
+          </article>
+          <article>
+            <span class="initials" aria-hidden="true">SZ</span>
+            <h3>Siqi Zhao</h3>
+            <p>University of Minnesota Twin Cities</p>
+            <a href="mailto:zhao2052@umn.edu">zhao2052@umn.edu</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="citation" id="citation" aria-labelledby="citation-title">
+        <div class="citation-copy">
+          <p class="eyebrow">Citation</p>
+          <h2 id="citation-title">Cite the public preprint.</h2>
+          <p>
+            No DOI or arXiv identifier has been assigned on this public surface. Use the
+            canonical project URL and update the record after a scholarly identifier exists.
+          </p>
+          <div class="citation-links">
+            <a href="CITATION.bib">BibTeX file</a>
+            <a href="CITATION.cff">CITATION.cff</a>
+            <a href="assets/thinkprior.pdf">Paper PDF</a>
+          </div>
+        </div>
+        <div class="code-card">
+          <div class="code-toolbar">
+            <span>BibTeX</span>
+            <button type="button" id="copy-citation" aria-describedby="copy-status">
+              Copy citation
+            </button>
+            <span class="copy-status" id="copy-status" role="status" aria-live="polite"></span>
+          </div>
+          <pre><code id="bibtex">@misc{sha2026thinkprior,
+  title  = {ThinkPrior: Zero-Rollout Difficulty Priors for Cold-Start Prompt Selection in RLVR},
+  author = {Sha, Tommy and Zhai, Skylar and Zhao, Siqi},
+  year   = {2026},
+  note   = {Preprint},
+  url    = {https://shatianming5.github.io/thinkprior/}
+}</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>
+        <span class="wordmark-mark" aria-hidden="true">TP</span>
+        <p>
+          ThinkPrior · A presentation-only repository for the public preprint and citation
+          metadata.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/shatianming5/thinkprior">GitHub repository</a>
+        <a href="assets/thinkprior.pdf">Public preprint</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

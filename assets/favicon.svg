@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ThinkPrior TP monogram">
+  <rect width="64" height="64" fill="#c44732"/>
+  <path d="M12 16h40v8H36v28h-8V24H12z" fill="#fffefa"/>
+  <path d="M39 29h7c8 0 12 4 12 11s-4 11-12 11h-7v-7h7c3 0 4-1 4-4s-1-4-4-4h-7z" fill="#fffefa"/>
+</svg>
