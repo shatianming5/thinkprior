@@ -29,6 +29,10 @@ keywords:
   - zero-rollout difficulty prior
   - silent groups
 url: "https://shatianming5.github.io/thinkprior/"
+identifiers:
+  - type: other
+    value: "arXiv:2609.09075"
+    description: The arXiv identifier of the paper.
 preferred-citation:
   type: article
   title: "ThinkPrior: Zero-Rollout Difficulty Priors for Cold-Start Prompt Selection in RLVR"
